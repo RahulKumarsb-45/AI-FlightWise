@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeftRight, Wallet, Users, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { AirportAutocomplete } from './AirportAutocomplete';
 import { CountryMultiSelect, MAX_COUNTRIES } from './CountryMultiSelect';
 import { Button } from '@/components/ui/Button';
@@ -38,6 +38,9 @@ const PREFERENCES = [
   { value: 'balanced', label: 'Balanced' },
 ];
 
+const INPUT_CLASS =
+  'h-11 rounded-[var(--fw-radius-control)] border-[var(--fw-border-strong)] bg-[var(--fw-surface)] px-3 text-[14px] text-[var(--fw-text-primary)] placeholder:text-[var(--fw-text-muted)] tabular-nums transition-colors duration-150 ease-[var(--fw-ease)] focus-visible:outline-none focus-visible:border-[var(--fw-accent)] focus-visible:ring-2 focus-visible:ring-[var(--fw-accent)]/20';
+
 function SearchForm() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
@@ -63,6 +66,8 @@ function SearchForm() {
   });
 
   const dateFlexible = watch('dateFlexible');
+  const originAirport = watch('originAirport');
+  const destinationCountries = watch('destinationCountries');
 
   function onSubmit(values) {
     setSubmitting(true);
@@ -92,8 +97,22 @@ function SearchForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="rounded-2xl border border-ink-100/90 bg-white p-6 shadow-premium sm:p-8">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="rounded-[var(--fw-radius-card)] border border-[var(--fw-border)] bg-[var(--fw-surface)] p-6 sm:p-8"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[14px] font-medium text-[var(--fw-text-primary)]">
+          Route & connections
+        </h2>
+        {(originAirport?.iata || destinationCountries?.length > 0) && (
+          <span className="font-mono text-xs text-[var(--fw-text-muted)]">
+            {originAirport?.iata || '---'} → {destinationCountries?.length ? destinationCountries.join(' · ') : '---'}
+          </span>
+        )}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
         <Controller
           name="originAirport"
           control={control}
@@ -118,128 +137,156 @@ function SearchForm() {
             />
           )}
         />
-
-        <Input
-          label="Departure date"
-          type="date"
-          min={todayStr()}
-          error={errors.departureDate?.message}
-          {...register('departureDate')}
-        />
-
-        <Input
-          label="Return date"
-          type="date"
-          helperText="Leave blank for one-way"
-          error={errors.returnDate?.message}
-          {...register('returnDate')}
-        />
-
-        <Input
-          type="number"
-          placeholder="e.g. 80000"
-          label={
-            <span className="flex items-center gap-1.5">
-              <Wallet className="h-3.5 w-3.5 text-ink-500" aria-hidden="true" /> Budget (₹, optional)
-            </span>
-          }
-          error={errors.budgetInr?.message}
-          {...register('budgetInr')}
-        />
-
-        <Input
-          type="number"
-          min={1}
-          max={9}
-          label={
-            <span className="flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5 text-ink-500" aria-hidden="true" /> Travelers
-            </span>
-          }
-          error={errors.travelers?.message}
-          {...register('travelers')}
-        />
       </div>
 
-      <div className="mt-6 pt-5 border-t border-ink-100 space-y-3.5">
-        <label className="flex items-start sm:items-center gap-2.5 cursor-pointer">
-          <input
-            type="checkbox"
-            className="mt-0.5 sm:mt-0 h-4 w-4 rounded border-ink-300 text-electric-600 focus:ring-electric-500"
-            aria-describedby={dateFlexible ? 'date-flexible-hint' : undefined}
-            {...register('dateFlexible')}
+      <div className="mt-6 border-t border-[var(--fw-border)] pt-6">
+        <h2 className="mb-4 text-[14px] font-medium text-[var(--fw-text-primary)]">
+          Schedule, budget & travelers
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Input
+            label={<span className="text-[13px] font-medium text-[var(--fw-text-secondary)]">Departure date</span>}
+            type="date"
+            min={todayStr()}
+            helperText="Outbound leg"
+            className={INPUT_CLASS}
+            error={errors.departureDate?.message}
+            {...register('departureDate')}
           />
-          <span className="text-sm font-medium text-ink-800">
-            Flexible dates <span className="font-normal text-ink-400">(search ±3 days for lower fares)</span>
-          </span>
-        </label>
-        {dateFlexible && (
-          <p id="date-flexible-hint" className="ml-6 text-xs text-electric-600">
-            We will analyze departure and return flights across the surrounding 7-day window.
-          </p>
-        )}
 
-        <label className="flex items-start sm:items-center gap-2.5 cursor-pointer">
-          <input
-            type="checkbox"
-            className="mt-0.5 sm:mt-0 h-4 w-4 rounded border-ink-300 text-electric-600 focus:ring-electric-500"
-            {...register('nearbyAirportsEnabled')}
+          <Input
+            label={<span className="text-[13px] font-medium text-[var(--fw-text-secondary)]">Return date</span>}
+            type="date"
+            helperText="Leave blank for one-way"
+            className={INPUT_CLASS}
+            error={errors.returnDate?.message}
+            {...register('returnDate')}
           />
-          <span className="text-sm font-medium text-ink-800">
-            Include nearby airports <span className="font-normal text-ink-400">(evaluates alternate hubs within ~300km)</span>
+
+          <Input
+            type="number"
+            placeholder="80000"
+            label={<span className="text-[13px] font-medium text-[var(--fw-text-secondary)]">Budget cap (INR)</span>}
+            helperText="Optional ceiling"
+            className={cn(INPUT_CLASS, 'font-mono')}
+            error={errors.budgetInr?.message}
+            {...register('budgetInr')}
+          />
+
+          <Input
+            type="number"
+            min={1}
+            max={9}
+            label={<span className="text-[13px] font-medium text-[var(--fw-text-secondary)]">Travelers</span>}
+            helperText="1 to 9 passengers"
+            className={cn(INPUT_CLASS, 'font-mono')}
+            error={errors.travelers?.message}
+            {...register('travelers')}
+          />
+        </div>
+      </div>
+
+      <div className="mt-6 grid gap-6 border-t border-[var(--fw-border)] pt-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <div className="space-y-3">
+          <div>
+            <label className="flex cursor-pointer items-start gap-2.5 sm:items-center">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded-[4px] border-[var(--fw-border-strong)] text-[var(--fw-accent)] focus:ring-[var(--fw-accent)] sm:mt-0"
+                aria-describedby={dateFlexible ? 'date-flexible-hint' : undefined}
+                {...register('dateFlexible')}
+              />
+              <span className="text-[14px] font-medium text-[var(--fw-text-primary)]">
+                Flexible dates{' '}
+                <span className="font-normal text-[var(--fw-text-muted)]">
+                  search ±3 days for lower fares
+                </span>
+              </span>
+            </label>
+            {dateFlexible && (
+              <p id="date-flexible-hint" className="ml-6 mt-1 text-xs text-[var(--fw-accent)]">
+                Evaluates departure and return flights across the surrounding 7-day window
+              </p>
+            )}
+          </div>
+
+          <label className="flex cursor-pointer items-start gap-2.5 sm:items-center">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 rounded-[4px] border-[var(--fw-border-strong)] text-[var(--fw-accent)] focus:ring-[var(--fw-accent)] sm:mt-0"
+              {...register('nearbyAirportsEnabled')}
+            />
+            <span className="text-[14px] font-medium text-[var(--fw-text-primary)]">
+              Include nearby airports{' '}
+              <span className="font-normal text-[var(--fw-text-muted)]">
+                evaluates alternate hubs within ~300km
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div>
+          <span
+            id="optimize-for-label"
+            className="mb-2 block text-[13px] font-medium text-[var(--fw-text-secondary)]"
+          >
+            Optimization priority
           </span>
-        </label>
+          <Controller
+            name="preference"
+            control={control}
+            render={({ field }) => (
+              <div
+                role="radiogroup"
+                aria-labelledby="optimize-for-label"
+                className="inline-flex max-w-full flex-wrap rounded-[var(--fw-radius-control)] border border-[var(--fw-border)] bg-[var(--fw-surface-raised)] p-0.5"
+              >
+                {PREFERENCES.map((p) => (
+                  <button
+                    key={p.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={field.value === p.value}
+                    tabIndex={field.value === p.value ? 0 : -1}
+                    onClick={() => field.onChange(p.value)}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                      e.preventDefault();
+                      const currentIndex = PREFERENCES.findIndex((pref) => pref.value === field.value);
+                      const delta = e.key === 'ArrowRight' ? 1 : -1;
+                      const nextIndex = (currentIndex + delta + PREFERENCES.length) % PREFERENCES.length;
+                      field.onChange(PREFERENCES[nextIndex].value);
+                      const siblings = Array.from(e.currentTarget.parentElement?.children || []);
+                      siblings[nextIndex]?.focus();
+                    }}
+                    className={cn(
+                      'rounded-[6px] px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 ease-[var(--fw-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fw-accent)]',
+                      field.value === p.value
+                        ? 'bg-[var(--fw-surface)] text-[var(--fw-text-primary)] shadow-[0_1px_2px_rgba(17,24,39,0.06)]'
+                        : 'text-[var(--fw-text-muted)] hover:text-[var(--fw-text-primary)]'
+                    )}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          />
+        </div>
       </div>
 
-      <div className="mt-6">
-        <span id="optimize-for-label" className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink-800">
-          <ArrowLeftRight className="h-3.5 w-3.5 text-electric-600" aria-hidden="true" /> Optimization Priority
-        </span>
-        <Controller
-          name="preference"
-          control={control}
-          render={({ field }) => (
-            <div role="radiogroup" aria-labelledby="optimize-for-label" className="inline-flex rounded-xl bg-ink-100/70 p-1 border border-ink-200/50">
-              {PREFERENCES.map((p) => (
-                <button
-                  key={p.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={field.value === p.value}
-                  tabIndex={field.value === p.value ? 0 : -1}
-                  onClick={() => field.onChange(p.value)}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                    e.preventDefault();
-                    const currentIndex = PREFERENCES.findIndex((pref) => pref.value === field.value);
-                    const delta = e.key === 'ArrowRight' ? 1 : -1;
-                    const nextIndex = (currentIndex + delta + PREFERENCES.length) % PREFERENCES.length;
-                    field.onChange(PREFERENCES[nextIndex].value);
-                    const siblings = Array.from(e.currentTarget.parentElement?.children || []);
-                    siblings[nextIndex]?.focus();
-                  }}
-                  className={cn(
-                    'rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150',
-                    field.value === p.value
-                      ? 'bg-white text-ink-950 shadow-soft'
-                      : 'text-ink-500 hover:text-ink-900'
-                  )}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          )}
-        />
-      </div>
-
-      <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          Optimize Flight Journey
+      <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[var(--fw-border)] pt-6 sm:flex-row">
+        <Button
+          type="submit"
+          size="lg"
+          loading={submitting}
+          className="h-11 w-full rounded-[var(--fw-radius-control)] bg-[var(--fw-accent)] px-5 text-[14px] font-medium text-white shadow-none transition-colors duration-150 ease-[var(--fw-ease)] hover:bg-[var(--fw-accent-hover)] hover:shadow-none sm:w-auto"
+        >
+          <Search className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          <span>Optimize flight journey</span>
         </Button>
-        <span className="text-xs text-ink-400">
-          Evaluates permutations in real-time
+        <span className="text-xs text-[var(--fw-text-muted)]">
+          Evaluates alternate hubs, flexible dates, and multi-city permutations
         </span>
       </div>
     </form>

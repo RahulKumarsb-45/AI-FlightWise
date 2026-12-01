@@ -9,11 +9,13 @@ export default function DashboardPage() {
   return (
     <>
       <Navbar />
-      <main id="main-content" className="container-page py-14">
-        <ProtectedRoute>
-          <DashboardContent />
-        </ProtectedRoute>
-      </main>
+      <div className="flex-1 bg-[var(--fw-bg)]">
+        <main id="main-content" className="container-page max-w-[1440px] py-8 md:py-12">
+          <ProtectedRoute>
+            <DashboardContent />
+          </ProtectedRoute>
+        </main>
+      </div>
       <Footer />
     </>
   );

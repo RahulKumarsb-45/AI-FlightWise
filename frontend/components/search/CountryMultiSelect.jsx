@@ -8,13 +8,6 @@ import { cn } from '@/lib/utils';
 
 const MAX_COUNTRIES = 4; // matches backend config.optimizer.maxCountriesPerTrip
 
-function countryCodeToFlag(code) {
-  if (!code || code.length !== 2) return '';
-  return code
-    .toUpperCase()
-    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
-}
-
 function CountryOption({ country, onSelect }) {
   return (
     <li role="presentation">
@@ -23,11 +16,13 @@ function CountryOption({ country, onSelect }) {
         role="option"
         aria-selected={false}
         onClick={() => onSelect(country.countryCode)}
-        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-sm hover:bg-ink-50"
+        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] text-[var(--fw-text-primary)] transition-colors duration-150 ease-[var(--fw-ease)] hover:bg-[var(--fw-surface-raised)]/60"
       >
-        <span aria-hidden="true">{countryCodeToFlag(country.countryCode)}</span>
-        {country.country}
-        <span className="ml-auto text-xs text-ink-400">{country.region}</span>
+        <span className="w-6 shrink-0 font-mono text-xs font-medium text-[var(--fw-text-muted)]">
+          {country.countryCode}
+        </span>
+        <span className="truncate font-medium">{country.country}</span>
+        <span className="ml-auto shrink-0 text-xs text-[var(--fw-text-muted)]">{country.region}</span>
       </button>
     </li>
   );
@@ -60,7 +55,7 @@ function CountryMultiSelect({ value = [], onChange, error }) {
     };
   }, [open]);
 
-  const { data: countries = [], isLoading } = useQuery({
+  const { data: countries = [], isLoading, isError } = useQuery({
     queryKey: ['countries'],
     queryFn: () => airportService.listCountries(),
     staleTime: 24 * 60 * 60 * 1000, // country list never changes within a session
@@ -82,10 +77,7 @@ function CountryMultiSelect({ value = [], onChange, error }) {
   }, [selectable, q]);
 
   // Popular-destinations quick-pick shortlist, shown only while the person
-  // hasn't typed a search query yet. This is a UX convenience on top of the
-  // full country list, never a replacement for it (see backend
-  // providers/country/countryData.js) — searching still reaches every
-  // supported country, popular or not.
+  // hasn't typed a search query yet.
   const popular = useMemo(() => selectable.filter((c) => c.popular), [selectable]);
   const all = selectable;
 
@@ -101,9 +93,13 @@ function CountryMultiSelect({ value = [], onChange, error }) {
 
   return (
     <div className="relative" ref={containerRef}>
-      <label id={labelId} htmlFor={triggerId} className="mb-1.5 block text-sm font-medium text-ink-700">
+      <label
+        id={labelId}
+        htmlFor={triggerId}
+        className="mb-1.5 block text-[13px] font-medium text-[var(--fw-text-secondary)]"
+      >
         Destination countries
-        <span className="ml-1.5 font-normal text-ink-400">(up to {MAX_COUNTRIES})</span>
+        <span className="ml-1.5 font-normal text-[var(--fw-text-muted)]">up to {MAX_COUNTRIES}</span>
       </label>
 
       {/*
@@ -130,56 +126,80 @@ function CountryMultiSelect({ value = [], onChange, error }) {
           }
         }}
         className={cn(
-          'flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-xl border bg-white px-3 py-2 text-left transition-all duration-150',
-          'border-ink-200 focus-visible:border-electric-500 focus-visible:ring-2 focus-visible:ring-electric-100',
-          error && 'border-danger-500 focus-visible:ring-danger-100',
+          'flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-[var(--fw-radius-control)] border bg-[var(--fw-surface)] px-3 py-1.5 text-left transition-colors duration-150 ease-[var(--fw-ease)]',
+          'border-[var(--fw-border-strong)] focus-visible:outline-none focus-visible:border-[var(--fw-accent)] focus-visible:ring-2 focus-visible:ring-[var(--fw-accent)]/20',
+          error && 'border-[var(--fw-negative)] focus-visible:border-[var(--fw-negative)] focus-visible:ring-danger-100',
           atMax && 'cursor-default'
         )}
       >
-        {selected.length === 0 && <span className="px-1 text-[15px] text-ink-400">Select up to 4 countries</span>}
+        {selected.length === 0 && (
+          <span className="px-0.5 text-[14px] text-[var(--fw-text-muted)]">
+            Select up to {MAX_COUNTRIES} countries
+          </span>
+        )}
         {selected.map((c) => (
           <span
             key={c.countryCode}
-            className="flex items-center gap-1.5 rounded-lg border border-electric-200/80 bg-gradient-to-r from-electric-50 to-violet-50 py-1 pl-2.5 pr-1.5 text-sm font-medium text-electric-900 shadow-soft"
+            className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--fw-border)] bg-[var(--fw-surface-raised)] py-1 pl-2 pr-1 text-[13px] font-medium text-[var(--fw-text-primary)]"
           >
-            <span aria-hidden="true">{countryCodeToFlag(c.countryCode)}</span>
-            {c.country}
+            <span className="font-mono text-[11px] font-medium text-[var(--fw-text-muted)]">
+              {c.countryCode}
+            </span>
+            <span>{c.country}</span>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 removeCountry(c.countryCode);
               }}
-              className="rounded-md p-0.5 text-electric-700 hover:bg-electric-200/60"
+              className="rounded-[4px] p-0.5 text-[var(--fw-text-muted)] transition-colors duration-150 hover:bg-[var(--fw-surface)] hover:text-[var(--fw-text-primary)]"
               aria-label={`Remove ${c.country}`}
             >
-              <X className="h-3 w-3" aria-hidden="true" />
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </span>
         ))}
-        {!atMax && <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />}
+        {!atMax && (
+          <ChevronDown
+            className="ml-auto h-4 w-4 shrink-0 text-[var(--fw-text-muted)]"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        )}
       </div>
-      {error && <p className="mt-1 text-sm text-danger-600">{error}</p>}
-      {atMax && <p className="mt-1 text-xs text-ink-400">Maximum of {MAX_COUNTRIES} countries per trip.</p>}
+      {error && <p className="mt-1.5 text-xs text-[var(--fw-negative)]">{error}</p>}
+      {atMax && (
+        <p className="mt-1.5 text-xs text-[var(--fw-text-muted)]">
+          Maximum of {MAX_COUNTRIES} countries selected
+        </p>
+      )}
 
       {open && !atMax && (
-        <div className="absolute z-30 mt-2 w-full rounded-xl border border-ink-100 bg-white shadow-premium overflow-hidden">
+        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-[var(--fw-radius-card)] border border-[var(--fw-border)] bg-[var(--fw-surface)] shadow-[0_8px_24px_rgba(17,24,39,0.08)]">
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search countries..."
+            placeholder="Search countries"
             aria-label="Search countries"
-            className="w-full border-b border-ink-100 px-4 py-3 text-sm outline-none focus:bg-ink-50/50"
+            className="w-full border-b border-[var(--fw-border)] px-3.5 py-2.5 text-[13px] text-[var(--fw-text-primary)] placeholder:text-[var(--fw-text-muted)] outline-none focus:bg-[var(--fw-surface-raised)]/40"
           />
           <ul role="listbox" aria-label="Countries" className="max-h-72 overflow-auto py-1">
-            {isLoading && <li className="px-3.5 py-2.5 text-sm text-ink-400">Loading countries...</li>}
+            {isLoading && (
+              <li className="px-3.5 py-2.5 text-[13px] text-[var(--fw-text-muted)]">Loading countries</li>
+            )}
 
-            {!isLoading && q && (
+            {!isLoading && isError && (
+              <li className="px-3.5 py-2.5 text-[13px] text-[var(--fw-negative)]">
+                Could not load countries
+              </li>
+            )}
+
+            {!isLoading && !isError && q && (
               <>
                 {searchResults.length === 0 && (
-                  <li className="px-3.5 py-2.5 text-sm text-ink-400">No matches</li>
+                  <li className="px-3.5 py-2.5 text-[13px] text-[var(--fw-text-muted)]">No matches</li>
                 )}
                 {searchResults.map((c) => (
                   <CountryOption key={c.countryCode} country={c} onSelect={addCountry} />
@@ -187,11 +207,11 @@ function CountryMultiSelect({ value = [], onChange, error }) {
               </>
             )}
 
-            {!isLoading && !q && (
+            {!isLoading && !isError && !q && (
               <>
                 {popular.length > 0 && (
                   <>
-                    <li className="px-3.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-wide text-ink-400">
+                    <li className="px-3.5 pb-1 pt-2 text-xs font-medium text-[var(--fw-text-muted)]">
                       Popular destinations
                     </li>
                     {popular.map((c) => (
@@ -201,7 +221,7 @@ function CountryMultiSelect({ value = [], onChange, error }) {
                 )}
                 {all.length > 0 && (
                   <>
-                    <li className="px-3.5 pb-1 pt-2.5 text-xs font-semibold uppercase tracking-wide text-ink-400">
+                    <li className="px-3.5 pb-1 pt-2.5 text-xs font-medium text-[var(--fw-text-muted)]">
                       All countries
                     </li>
                     {all.map((c) => (
@@ -210,7 +230,7 @@ function CountryMultiSelect({ value = [], onChange, error }) {
                   </>
                 )}
                 {popular.length === 0 && all.length === 0 && (
-                  <li className="px-3.5 py-2.5 text-sm text-ink-400">No matches</li>
+                  <li className="px-3.5 py-2.5 text-[13px] text-[var(--fw-text-muted)]">No matches</li>
                 )}
               </>
             )}

@@ -5,6 +5,23 @@
 @layer base {
   :root {
     color-scheme: light;
+
+    /* FlightWise design tokens — reusable across dashboard and app screens */
+    --fw-bg: #F5F7FA;
+    --fw-surface: #FFFFFF;
+    --fw-surface-raised: #ECEFF4;
+    --fw-border: rgba(17, 24, 39, 0.08);
+    --fw-border-strong: rgba(17, 24, 39, 0.14);
+    --fw-text-primary: #111827;
+    --fw-text-secondary: #4B5565;
+    --fw-text-muted: #5C6475;
+    --fw-accent: #2457D6;
+    --fw-accent-hover: #1B41AB;
+    --fw-positive: #16A34A;
+    --fw-negative: #DC2626;
+    --fw-radius-card: 12px;
+    --fw-radius-control: 8px;
+    --fw-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   html {

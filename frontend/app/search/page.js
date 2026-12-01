@@ -1,7 +1,6 @@
 import { Navbar } from '@/components/common/Navbar';
 import { Footer } from '@/components/common/Footer';
 import { SearchForm } from '@/components/search/SearchForm';
-import { Sparkles } from 'lucide-react';
 
 export const metadata = {
   title: 'Plan & Optimize Flight Journey',
@@ -12,21 +11,19 @@ export default function SearchPage() {
   return (
     <>
       <Navbar />
-      <main id="main-content" className="container-page max-w-5xl py-12 lg:py-16">
-        <div className="mb-10 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-electric-200 bg-electric-50 px-3.5 py-1 text-xs font-semibold text-electric-700">
-            <Sparkles className="h-3.5 w-3.5 text-electric-600" />
-            Flight Decision Engine
-          </span>
-          <h1 className="mt-4 font-display text-display-sm font-bold text-ink-950 sm:text-display-md">
-            Where are we optimizing today?
-          </h1>
-          <p className="mt-3 text-ink-500 leading-relaxed max-w-xl mx-auto">
-            A single search evaluates nearby alternate airport hubs, flexible 7-day date brackets, and optimal multi-city circuits.
-          </p>
-        </div>
-        <SearchForm />
-      </main>
+      <div className="flex-1 bg-[var(--fw-bg)]">
+        <main id="main-content" className="container-page max-w-[1440px] py-8 md:py-12">
+          <div className="mb-8">
+            <h1 className="font-display text-[28px] leading-[1.15] font-medium tracking-[-0.01em] text-[var(--fw-text-primary)]">
+              Flight search
+            </h1>
+            <p className="mt-1 text-[14px] leading-5 text-[var(--fw-text-secondary)]">
+              Configure origin hub, multi-city destinations, date window, and INR budget
+            </p>
+          </div>
+          <SearchForm />
+        </main>
+      </div>
       <Footer />
     </>
   );
